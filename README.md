@@ -9,9 +9,9 @@ An unofficial fan-made visual guide to the Trails series of video games.
 
 ### **Features**
 
-*   **Interactive Map of Zemuria:** Explore a high-resolution, interactive map of the continent. Click on any region to learn more about it and see the games set there.
-*   **Release Timeline:** A complete, visual timeline of every game in the series, from *Trails in the Sky* to the most recent announcements, including remakes and all regional release dates.
-*   **In-Game Timeline:** A detailed, chronological timeline of in-game events for easy comparison of when different story arcs take place relative to one another.
+*   **Interactive Map of Zemuria:** Explore a high-resolution, pan-and-zoom cartographic map of the continent with an accurate in-universe selge scale bar.
+*   **Instant Search & Filtering:** Search across territories, capitals, governments, story arcs, and English or Japanese game titles, or filter between Major Nations and Minor States.
+*   **Region Dossiers & Deep-Linking:** Click or tap any territory to open its dossier with lore, estimated area, emblem, direct shareable links (`#region-id`), and links to the games set there.
 
 ## Acknowledgements
 

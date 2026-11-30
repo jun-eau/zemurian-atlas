@@ -2,24 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zemurian Atlas - A Visual Guide to the Trails Series</title>
-    <meta name="description" content="A visual guide to the Trails (Kiseki) series, including release / in-game timelines and an interactive map.">
-    <meta name="keywords" content="Trails series, Kiseki series, JRPG, timeline, lore, chronology, Falcom, Zemuria, Liberl, Crossbell, Erebonia, Calvard, all trails games, trails series map, trails series timeline">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Zemurian Atlas — Interactive Map of Zemuria</title>
+    <meta name="description" content="Explore the continent of Zemuria from the Trails (Kiseki) series with an interactive full-screen cartographic map, region lore, and game guide.">
+    <meta name="keywords" content="Trails series map, Zemuria map, Kiseki map, interactive map, Liberl, Crossbell, Erebonia, Calvard, Falcom">
+    <link rel="canonical" href="https://jun-eau.github.io/zemurian-atlas/">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://jun-eau.github.io/zemurian-atlas/">
-    <meta property="og:title" content="Zemurian Atlas - A Visual Guide to the Trails Series">
-    <meta property="og:description" content="A visual guide to the Trails (Kiseki) series, including release / in-game timelines and an interactive map.">
+    <meta property="og:title" content="Zemurian Atlas — Interactive Map of Zemuria">
+    <meta property="og:description" content="Explore the continent of Zemuria from the Trails (Kiseki) series with an interactive full-screen cartographic map, region lore, and game guide.">
     <meta property="og:image" content="https://jun-eau.github.io/zemurian-atlas/assets/social-preview.jpg">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://jun-eau.github.io/zemurian-atlas/">
-    <meta property="twitter:title" content="Zemurian Atlas - A Visual Guide to the Trails Series">
-    <meta property="twitter:description" content="A visual guide to the Trails (Kiseki) series, including release / in-game timelines and an interactive map.">
-    <meta property="twitter:image" content="https://jun-eau.github.io/zemurian-atlas/assets/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://jun-eau.github.io/zemurian-atlas/">
+    <meta name="twitter:title" content="Zemurian Atlas — Interactive Map of Zemuria">
+    <meta name="twitter:description" content="Explore the continent of Zemuria from the Trails (Kiseki) series with an interactive full-screen cartographic map, region lore, and game guide.">
+    <meta name="twitter:image" content="https://jun-eau.github.io/zemurian-atlas/assets/social-preview.jpg">
+    <meta name="theme-color" content="#0b0f15">
 
     <script type="application/ld+json">
     {
@@ -33,43 +35,163 @@
     <link rel="stylesheet" href="src/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="icon" href="favicon-96x96.png" type="image/png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <script src="src/js/main.js" type="module" defer></script>
-    <script data-goatcounter="https://jun-eau.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script src="src/js/map.js" type="module" defer></script>
+    <script data-goatcounter="https://jun-eau.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
-<body class="home-page">
-
-    <header>
-        <h1>Zemurian Atlas</h1>
-        <nav class="main-navigation">
-            <a href="./" class="active">Home</a>
-            <a href="games.html">Releases</a>
-            <a href="map.html">Map</a>
-            <a href="timeline.html">Timeline</a>
-        </nav>
-    </header>
-
-    <main class="main-home">
-        <div class="hero-section">
-            <h2 class="hero-tagline">A visual guide for the Trails/Kiseki series.</h2>
-            <div class="hero-actions">
-                <a href="games.html" class="btn btn-hero">View the Releases</a>
-                <a href="map.html" class="btn btn-hero">Explore the Map</a>
-                <a href="timeline.html" class="btn btn-hero">Follow the Timeline</a>
+<body class="atlas-body">
+    <div id="map-app" class="atlas-app is-loading">
+        <!-- Full-viewport Interactive Map Canvas -->
+        <main id="map-viewport" class="map-viewport" aria-label="Interactive Map of Zemuria">
+            <div id="map-stage" class="map-stage">
+                <img
+                    src="assets/zemuria-map.webp"
+                    alt="Cartographic map of the continent of Zemuria"
+                    class="map-image"
+                    width="2800"
+                    height="1744"
+                    draggable="false"
+                >
+                <svg
+                    id="map-overlay"
+                    class="map-overlay-svg"
+                    viewBox="0 0 2800 1744"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-label="Interactive territories of Zemuria"
+                >
+                    <defs>
+                        <mask id="regions-mask">
+                            <rect x="0" y="0" width="2800" height="1744" fill="white"></rect>
+                            <g id="regions-mask-shapes" fill="black"></g>
+                        </mask>
+                        <filter id="region-glow" x="-10%" y="-10%" width="120%" height="120%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"></feGaussianBlur>
+                            <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.84  0 0 0 0 0.63  0 0 0 0.65 0" result="goldBlur"></feColorMatrix>
+                            <feMerge>
+                                <feMergeNode in="goldBlur"></feMergeNode>
+                                <feMergeNode in="SourceGraphic"></feMergeNode>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <rect
+                        id="map-dimming-rect"
+                        class="dimming-rect"
+                        x="0"
+                        y="0"
+                        width="2800"
+                        height="1744"
+                        fill="rgba(9, 12, 16, 0.56)"
+                        mask="url(#regions-mask)"
+                    ></rect>
+                    <g id="region-paths-layer"></g>
+                </svg>
             </div>
-            <p class="hero-intro">View interactive displays of the narrative and world from the longest-running interconnected JRPG series, from 2004 to today.</p>
+
+            <!-- Subtle Cartographic Vignette -->
+            <div class="map-vignette" aria-hidden="true"></div>
+
+            <!-- Hover Tooltip (Desktop) -->
+            <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden>
+                <span class="map-tooltip-name"></span>
+                <span class="map-tooltip-meta"></span>
+            </div>
+
+            <!-- Transient Hint -->
+            <div id="map-hint" class="map-hint" role="status">
+                Click any territory to inspect · Scroll or drag to navigate
+            </div>
+        </main>
+
+        <!-- Floating Top-Left Brand, Search & Filters -->
+        <header id="atlas-hud" class="atlas-hud">
+            <div class="hud-header-row">
+                <a href="./" class="hud-brand" aria-label="Zemurian Atlas Home">
+                    <svg class="hud-compass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5"></circle>
+                        <polygon points="12,4.5 14.3,12 12,19.5 9.7,12" fill="currentColor" fill-opacity="0.25"></polygon>
+                        <polygon points="12,4.5 14.3,12 12,12 9.7,12" fill="currentColor"></polygon>
+                    </svg>
+                    <div class="hud-brand-text">
+                        <h1>Zemurian Atlas</h1>
+                    </div>
+                </a>
+                <span id="region-count-badge" class="hud-count-badge" aria-live="polite">13 territories</span>
+            </div>
+
+            <div class="hud-search-wrap">
+                <svg class="hud-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input
+                    id="region-search"
+                    class="hud-search-input"
+                    type="search"
+                    role="combobox"
+                    placeholder="Search regions, capitals, or games…"
+                    autocomplete="off"
+                    aria-label="Search regions, capitals, or games"
+                    aria-autocomplete="list"
+                    aria-haspopup="listbox"
+                    aria-controls="search-results"
+                    aria-expanded="false"
+                >
+                <kbd id="search-shortcut-kbd" class="hud-search-kbd" aria-hidden="true">/</kbd>
+                <button id="search-clear-btn" class="hud-search-clear" type="button" aria-label="Clear search" hidden>×</button>
+                <ul id="search-results" class="hud-search-results" role="listbox" hidden></ul>
+            </div>
+
+            <div id="type-filters" class="hud-segmented-group hud-segmented-3" role="group" aria-label="Filter by territory type">
+                <button type="button" class="filter-pill active" data-type="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-pill" data-type="major" aria-pressed="false">Major Nations</button>
+                <button type="button" class="filter-pill" data-type="minor" aria-pressed="false">Minor States</button>
+            </div>
+        </header>
+
+        <!-- Floating Zoom & Reset Controls -->
+        <div id="map-controls" class="map-controls" role="group" aria-label="Map zoom and view controls">
+            <button id="zoom-in-btn" class="map-control-btn" type="button" title="Zoom in (+)" aria-label="Zoom in">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+            <button id="zoom-out-btn" class="map-control-btn" type="button" title="Zoom out (-)" aria-label="Zoom out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"></path></svg>
+            </button>
+            <button id="zoom-reset-btn" class="map-control-btn" type="button" title="Reset view (0)" aria-label="Reset map view">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+                </svg>
+            </button>
         </div>
-    </main>
 
-    <footer>
-        <p>
-            Unofficial fan project. All trademarks and copyrights are property of their respective owners. Inspired by <a href="https://trailsinthedatabase.com/">trailsinthedatabase.com</a>. <a href="https://github.com/jun-eau/zemurian-atlas">View source on GitHub</a>.
-        </p>
-    </footer>
+        <!-- Cartographic Scale Bar & Attribution -->
+        <footer id="atlas-attribution" class="atlas-attribution">
+            <div class="scale-bar-wrap" aria-hidden="true">
+                <div id="scale-bar-line" class="scale-bar-line"></div>
+                <span id="scale-bar-label" class="scale-bar-label">2,000 selge</span>
+            </div>
+            <div class="attribution-links">
+                <span>Map: <a href="https://falcom.wiki/wiki/Zemuria?file=Zemuria_%282023_ver%29.png" target="_blank" rel="noopener noreferrer">Falcom Wiki</a></span>
+                <span aria-hidden="true">·</span>
+                <a href="https://github.com/jun-eau/zemurian-atlas" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+        </footer>
 
+        <!-- Unified Region Dossier (Desktop Side-Drawer / Mobile Bottom Sheet) -->
+        <aside id="region-drawer" class="region-drawer" aria-label="Region Details" aria-hidden="true" inert>
+            <div id="drawer-handle" class="drawer-handle" aria-hidden="true">
+                <span class="drawer-handle-pill"></span>
+            </div>
+            <div id="drawer-header" class="drawer-header"></div>
+            <div id="drawer-body" class="drawer-body"></div>
+        </aside>
+
+        <!-- Screen-reader Status Announcements -->
+        <div id="atlas-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    </div>
 </body>
 </html>

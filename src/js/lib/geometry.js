@@ -1,125 +1,178 @@
 /**
  * @file geometry.js
- * This module contains functions for geometric calculations related to the map,
- * including area calculation for SVG paths.
+ * Geometric calculations for Zemurian Atlas: pixel-to-selge scale,
+ * multi-polygon SVG path parsing, Shoelace area calculation, bounding boxes,
+ * and mainland centroid estimation for camera framing.
  */
 
-// --- Scale Calculation ---
+// --- Scale Calibration ---
+// Point A (Isthmia Great Forest): (417, 891)
+// Point B (Lake Elm): (1071, 819)
+// Known Lore Distance: 4,800 selge
+const POINT_A = { x: 417, y: 891 };
+const POINT_B = { x: 1071, y: 819 };
+const LORE_DISTANCE_SELGE = 4800;
+
+const pixelDistance = Math.hypot(POINT_B.x - POINT_A.x, POINT_B.y - POINT_A.y);
+
+/** Scale factor in in-game selge per map pixel (2800×1744 coordinate space). */
+export const SELGE_PER_PIXEL = LORE_DISTANCE_SELGE / pixelDistance;
+
+// --- Path Parsing & Polygon Math ---
 
 /**
- * Calculates the scale factor for converting pixels to in-game selge.
- * Based on the known distance between two points from game lore.
- * - Point A (Isthmia Great Forest): Pixel coordinates (417, 891)
- * - Point B (Lake Elm): Pixel coordinates (1071, 819)
- * - Known Lore Distance: 4,800 selge
- * @returns {number} The scale factor in selge per pixel.
+ * Parses an SVG path data string containing one or more absolute `M` subpaths
+ * into an array of polygon rings (`[x, y][]`).
+ *
+ * @param {string} pathData
+ * @returns {Array<Array<[number, number]>>}
  */
-function calculateSelgePerPixel() {
-    const pointA = { x: 417, y: 891 };
-    const pointB = { x: 1071, y: 819 };
-    const loreDistanceSelge = 4800;
-
-    // Calculate the Euclidean distance in pixels
-    const pixelDistance = Math.sqrt(
-        Math.pow(pointB.x - pointA.x, 2) + Math.pow(pointB.y - pointA.y, 2)
-    );
-
-    // Calculate and return the scale factor
-    return loreDistanceSelge / pixelDistance;
-}
-
-// Create a singleton instance of the scale factor so it's only calculated once.
-const selgePerPixel = calculateSelgePerPixel();
-
-// --- Area Calculation ---
-
-/**
- * Parses an SVG path data string into an array of [x, y] coordinates.
- * This implementation is simplified and assumes the path is a single polygon
- * composed of absolute 'M' (moveto) and 'L' (lineto) commands.
- * Example: "M10 10 L20 20 L30 10"
- * @param {string} pathData The SVG path data string.
- * @returns {Array<[number, number]>} An array of coordinate pairs.
- */
-function parseSvgPath(pathData) {
+export function parseSvgPolygons(pathData) {
     if (!pathData || typeof pathData !== 'string') {
         return [];
     }
 
-    // Normalize the path data by removing command letters and splitting into pairs.
-    const coordPairs = pathData.replace(/[ML]/g, ' ').trim().split(/\s+/);
-    const points = [];
+    const subpaths = pathData
+        .split(/(?=M)/i)
+        .map(segment => segment.trim())
+        .filter(Boolean);
 
-    for (let i = 0; i < coordPairs.length; i += 2) {
-        const x = parseFloat(coordPairs[i]);
-        const y = parseFloat(coordPairs[i + 1]);
-        if (!isNaN(x) && !isNaN(y)) {
-            points.push([x, y]);
+    const polygons = [];
+
+    for (const segment of subpaths) {
+        const tokens = segment.replace(/[MLZmlz]/g, ' ').trim().split(/\s+/);
+        const points = [];
+        for (let i = 0; i + 1 < tokens.length; i += 2) {
+            const x = parseFloat(tokens[i]);
+            const y = parseFloat(tokens[i + 1]);
+            if (!Number.isNaN(x) && !Number.isNaN(y)) {
+                points.push([x, y]);
+            }
+        }
+        if (points.length >= 3) {
+            polygons.push(points);
         }
     }
-    return points;
+
+    return polygons;
 }
 
 /**
- * Calculates the area of a polygon using the Shoelace formula.
- * @param {Array<[number, number]>} vertices An array of [x, y] coordinates for the polygon's vertices.
- * @returns {number} The area of the polygon in square units.
+ * Signed polygon area (doubled) and area-weighted centroid via Shoelace formula.
+ *
+ * @param {Array<[number, number]>} vertices
+ * @returns {{ area: number, cx: number, cy: number }}
  */
-function calculatePolygonArea(vertices) {
-    let area = 0;
+function computeRingMetrics(vertices) {
     const n = vertices.length;
-
     if (n < 3) {
-        // A polygon must have at least 3 vertices.
-        return 0;
+        return { area: 0, cx: 0, cy: 0 };
     }
+
+    let signedDoubleArea = 0;
+    let cxAcc = 0;
+    let cyAcc = 0;
 
     for (let i = 0; i < n; i++) {
         const [x1, y1] = vertices[i];
-        const [x2, y2] = vertices[(i + 1) % n]; // Get the next vertex, wrapping around.
-        area += (x1 * y2 - x2 * y1);
+        const [x2, y2] = vertices[(i + 1) % n];
+        const cross = x1 * y2 - x2 * y1;
+        signedDoubleArea += cross;
+        cxAcc += (x1 + x2) * cross;
+        cyAcc += (y1 + y2) * cross;
     }
 
-    return Math.abs(area / 2.0);
+    const area = Math.abs(signedDoubleArea) / 2;
+    if (Math.abs(signedDoubleArea) < 1e-6) {
+        const sum = vertices.reduce((acc, [x, y]) => [acc[0] + x, acc[1] + y], [0, 0]);
+        return { area: 0, cx: sum[0] / n, cy: sum[1] / n };
+    }
+
+    return {
+        area,
+        cx: cxAcc / (3 * signedDoubleArea),
+        cy: cyAcc / (3 * signedDoubleArea)
+    };
 }
 
 /**
- * Calculates the area of a region described by an SVG path.
- * @param {string} pathData The SVG path data string.
- * @returns {number} The area in square pixels.
+ * Computes total polygon area (summed across subpaths), full bounding box,
+ * and primary ring centroid for a region.
+ *
+ * @param {{ svgPathData?: string }} region
+ * @returns {{
+ *   areaPixels: number,
+ *   areaSelge: number,
+ *   formattedArea: string | null,
+ *   bounds: { minX: number, minY: number, maxX: number, maxY: number, width: number, height: number } | null,
+ *   center: { x: number, y: number } | null
+ * }}
  */
-function calculateSvgPathArea(pathData) {
-    const vertices = parseSvgPath(pathData);
-    return calculatePolygonArea(vertices);
+export function analyzeRegionGeometry(region) {
+    const polygons = parseSvgPolygons(region?.svgPathData);
+    if (polygons.length === 0) {
+        return {
+            areaPixels: 0,
+            areaSelge: 0,
+            formattedArea: null,
+            bounds: null,
+            center: null
+        };
+    }
+
+    let totalAreaPixels = 0;
+    let largestRingArea = -1;
+    let primaryCenter = { x: 0, y: 0 };
+
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+
+    for (const ring of polygons) {
+        const metrics = computeRingMetrics(ring);
+        totalAreaPixels += metrics.area;
+
+        if (metrics.area > largestRingArea) {
+            largestRingArea = metrics.area;
+            primaryCenter = { x: metrics.cx, y: metrics.cy };
+        }
+
+        for (const [x, y] of ring) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+        }
+    }
+
+    const areaSelge = totalAreaPixels * (SELGE_PER_PIXEL ** 2);
+    const formattedArea = totalAreaPixels > 0
+        ? `~${Math.round(areaSelge).toLocaleString('en-US')} selge²`
+        : null;
+
+    return {
+        areaPixels: totalAreaPixels,
+        areaSelge,
+        formattedArea,
+        bounds: {
+            minX,
+            minY,
+            maxX,
+            maxY,
+            width: maxX - minX,
+            height: maxY - minY
+        },
+        center: primaryCenter
+    };
 }
 
-// --- Main Export ---
-
 /**
- * Calculates the area for a given region, converts it to square selge, and formats it.
- * @param {object} region The region object, which must have an `svgPathData` property.
- * @returns {string|null} The formatted area string (e.g., "1,234,567 selge²") or null if calculation is not possible.
+ * Convenience wrapper returning formatted area in square selge.
+ *
+ * @param {object} region
+ * @returns {string | null}
  */
 export function calculateRegionAreaInSelge(region) {
-    if (!region || !region.svgPathData) {
-        return null;
-    }
-
-    // 1. Calculate the area in square pixels from the SVG path
-    const areaInSquarePixels = calculateSvgPathArea(region.svgPathData);
-
-    if (areaInSquarePixels === 0) {
-        return null;
-    }
-
-    // 2. Calculate the conversion factor for area
-    const squareSelgePerSquarePixel = Math.pow(selgePerPixel, 2);
-
-    // 3. Convert the area to square selge
-    const areaInSquareSelge = areaInSquarePixels * squareSelgePerSquarePixel;
-
-    // 4. Format the number with commas and append the unit
-    const formattedArea = Math.round(areaInSquareSelge).toLocaleString('en-US');
-
-    return `~${formattedArea} selge²`;
+    return analyzeRegionGeometry(region).formattedArea;
 }

@@ -10,7 +10,7 @@
     "description": "A vast, militaristic nation in western Zemuria, known for its rapid modernization and aristocratic traditions.",
     "history": "Established in the early 1st century by Adjudicator Arnor. Its modern history is defined by industrial ambition, class conflict, and expansionist policies.",
     "featuredIn": [
-      "trails-in-the-sky-sc"
+      "trails-in-the-sky-2nd-chapter"
     ],
     "falcomWikiUrl": "https://falcom.wiki/wiki/Erebonia",
     "games": [
@@ -35,8 +35,8 @@
     "featuredIn": [],
     "falcomWikiUrl": "https://falcom.wiki/wiki/Liberl",
     "games": [
-      "trails-in-the-sky",
-      "trails-in-the-sky-sc",
+      "trails-in-the-sky-1st-chapter",
+      "trails-in-the-sky-2nd-chapter",
       "trails-in-the-sky-the-3rd"
     ],
     "svgPathData": "M471 1197 478 1184 485 1178 488 1174 488 1168 513 1137 536 1137 542 1133 546 1132 552 1128 555 1123 566 1113 581 1106 594 1105 597 1103 609 1101 617 1098 626 1094 663 1095 667 1097 716 1097 726 1093 747 1094 758 1100 763 1101 774 1105 783 1108 792 1113 798 1115 802 1118 805 1118 808 1121 812 1122 815 1124 820 1124 827 1129 838 1134 846 1143 859 1155 868 1163 877 1170 876 1175 870 1180 872 1185 872 1198 864 1211 863 1214 863 1218 856 1236 854 1240 855 1245 854 1253 843 1259 836 1267 828 1270 817 1281 816 1314 811 1328 786 1331 782 1339 773 1344 762 1355 760 1364 755 1369 741 1379 737 1388 732 1393 730 1399 723 1404 721 1399 712 1393 708 1382 707 1375 698 1369 690 1359 682 1358 670 1362 664 1358 657 1357 654 1355 638 1355 619 1362 604 1372 592 1366 585 1363 561 1365 550 1371 539 1378 527 1382 506 1393 501 1390 498 1389 494 1384 479 1382 474 1378 495 1360 500 1356 511 1355 532 1356 544 1345 557 1341 569 1333 593 1308 591 1306 583 1309 570 1309 565 1303 566 1278 562 1269 557 1264 559 1250 555 1242 548 1239 534 1233 525 1234 519 1239 515 1247 503 1254 505 1259 503 1272 506 1283 499 1280 495 1274 493 1260 487 1256 473 1229 475 1217 471 1197M499 1400 498 1402 496 1404 491 1406 487 1410 485 1415 476 1416 470 1417 471 1396 467 1390 467 1387 468 1384 472 1384 479 1388 485 1391 489 1393 494 1394 499 1400M464 1395 464 1401 462 1409 463 1420 459 1423 452 1425 450 1429 450 1433 448 1433 444 1427 441 1427 436 1430 434 1436 430 1440 425 1444 425 1435 421 1432 416 1430 409 1431 406 1432 403 1428 405 1425 413 1422 417 1422 423 1419 428 1415 434 1413 442 1410 448 1408 457 1399 461 1394 464 1395M394 1438 392 1436 392 1434 393 1433 395 1432 398 1432 399 1434 398 1435 396 1435 394 1438"
@@ -184,7 +184,7 @@
     "description": "A sovereign state in northern Zemuria, hosting the headquarters of the Bracer Guild and the Epstein Foundation.",
     "history": "The birthplace of the Orbal Revolution's founder, C. Epstein. Its history is defined by political neutrality and international cooperation.",
     "featuredIn": [
-      "trails-in-the-sky-sc"
+      "trails-in-the-sky-2nd-chapter"
     ],
     "falcomWikiUrl": "https://falcom.wiki/wiki/Leman",
     "games": [],
